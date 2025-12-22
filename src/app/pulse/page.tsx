@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useCallback, useMemo, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { Token, TokenPhase } from "@/types/token";
-import { realisticTokens } from "@/data/mockTokens";
+import { useAppSelector, useAppDispatch } from "@/store/hooks";
+import { setSolFilter, setActivePhases } from "@/store/uiSlice";
+import { useWebSocket } from "@/hooks";
 import { TokenColumn } from "@/components/token";
 import { 
   Settings2, 
@@ -11,59 +13,50 @@ import {
   List,
   Bell,
   ChevronDown,
-  Sliders
+  Sliders,
+  Zap
 } from "lucide-react";
 import { Button, IconButton, Badge } from "@/components/ui";
 
-// Column configuration
-interface ColumnState {
-  solFilter: number;
-  activePhases: ("P1" | "P2" | "P3")[];
-}
-
 export default function PulsePage() {
-  // Column states
-  const [columnStates, setColumnStates] = useState<Record<TokenPhase, ColumnState>>({
-    new_pairs: { solFilter: 0, activePhases: ["P1", "P2", "P3"] },
-    final_stretch: { solFilter: 0, activePhases: ["P1", "P2", "P3"] },
-    migrated: { solFilter: 0, activePhases: ["P1", "P2", "P3"] },
-  });
+  const dispatch = useAppDispatch();
   
-  // Loading states for demo
-  const [isLoading, setIsLoading] = useState(false);
+  // Get tokens and filters from Redux
+  const tokens = useAppSelector((state) => state.tokens.items);
+  const priceDirections = useAppSelector((state) => state.tokens.priceDirections);
+  const loading = useAppSelector((state) => state.tokens.loading);
+  const columnFilters = useAppSelector((state) => state.ui.columnFilters);
+  
+  // Initialize WebSocket for real-time updates
+  useWebSocket();
   
   // Filter tokens based on column state
-  const filterTokens = useCallback((tokens: Token[], state: ColumnState) => {
-    return tokens.filter(token => {
+  const filterTokens = useCallback((tokenList: Token[], phase: TokenPhase) => {
+    const filters = columnFilters[phase];
+    return tokenList.filter(token => {
       // SOL filter
-      if (state.solFilter > 0 && token.priceMetrics.fee < state.solFilter) {
+      if (filters.solFilter > 0 && token.priceMetrics.fee < filters.solFilter) {
         return false;
       }
       return true;
     });
-  }, []);
+  }, [columnFilters]);
   
   // Filtered tokens for each column
   const filteredTokens = useMemo(() => ({
-    new_pairs: filterTokens(realisticTokens.new_pairs, columnStates.new_pairs),
-    final_stretch: filterTokens(realisticTokens.final_stretch, columnStates.final_stretch),
-    migrated: filterTokens(realisticTokens.migrated, columnStates.migrated),
-  }), [filterTokens, columnStates]);
+    new_pairs: filterTokens(tokens.new_pairs, "new_pairs"),
+    final_stretch: filterTokens(tokens.final_stretch, "final_stretch"),
+    migrated: filterTokens(tokens.migrated, "migrated"),
+  }), [filterTokens, tokens]);
   
   // Handle filter changes
   const handleSolFilterChange = useCallback((phase: TokenPhase, value: number) => {
-    setColumnStates(prev => ({
-      ...prev,
-      [phase]: { ...prev[phase], solFilter: value },
-    }));
-  }, []);
+    dispatch(setSolFilter({ phase, value }));
+  }, [dispatch]);
   
   const handlePhasesChange = useCallback((phase: TokenPhase, phases: ("P1" | "P2" | "P3")[]) => {
-    setColumnStates(prev => ({
-      ...prev,
-      [phase]: { ...prev[phase], activePhases: phases },
-    }));
-  }, []);
+    dispatch(setActivePhases({ phase, phases }));
+  }, [dispatch]);
   
   // Handle token actions
   const handleTokenClick = useCallback((token: Token) => {
@@ -75,6 +68,11 @@ export default function PulsePage() {
     console.log("Buy token:", token.symbol, "amount:", amount);
     // Would trigger buy transaction
   }, []);
+  
+  // Get price direction for a token
+  const getPriceDirection = useCallback((tokenId: string) => {
+    return priceDirections[tokenId] || "neutral";
+  }, [priceDirections]);
   
   return (
     <div className="flex flex-col h-full">
@@ -96,10 +94,11 @@ export default function PulsePage() {
             </div>
           </div>
           
-          {/* Bot indicator */}
-          <IconButton tooltip="Bot status" size="sm">
-            <div className="h-4 w-4 rounded bg-accent-purple flex items-center justify-center text-[8px] font-bold text-white">🤖</div>
-          </IconButton>
+          {/* Live indicator */}
+          <Badge variant="positive" size="xs" className="gap-1">
+            <Zap className="h-3 w-3" />
+            <span>Live</span>
+          </Badge>
         </div>
         
         {/* Controls */}
@@ -152,10 +151,10 @@ export default function PulsePage() {
           title="New Pairs"
           phase="new_pairs"
           tokens={filteredTokens.new_pairs}
-          isLoading={isLoading}
-          solFilter={columnStates.new_pairs.solFilter}
+          isLoading={loading.new_pairs}
+          solFilter={columnFilters.new_pairs.solFilter}
           onSolFilterChange={(v) => handleSolFilterChange("new_pairs", v)}
-          activePhases={columnStates.new_pairs.activePhases}
+          activePhases={columnFilters.new_pairs.activePhases}
           onPhasesChange={(p) => handlePhasesChange("new_pairs", p)}
           onTokenClick={handleTokenClick}
           onTokenBuy={handleTokenBuy}
@@ -166,10 +165,10 @@ export default function PulsePage() {
           title="Final Stretch"
           phase="final_stretch"
           tokens={filteredTokens.final_stretch}
-          isLoading={isLoading}
-          solFilter={columnStates.final_stretch.solFilter}
+          isLoading={loading.final_stretch}
+          solFilter={columnFilters.final_stretch.solFilter}
           onSolFilterChange={(v) => handleSolFilterChange("final_stretch", v)}
-          activePhases={columnStates.final_stretch.activePhases}
+          activePhases={columnFilters.final_stretch.activePhases}
           onPhasesChange={(p) => handlePhasesChange("final_stretch", p)}
           onTokenClick={handleTokenClick}
           onTokenBuy={handleTokenBuy}
@@ -180,10 +179,10 @@ export default function PulsePage() {
           title="Migrated"
           phase="migrated"
           tokens={filteredTokens.migrated}
-          isLoading={isLoading}
-          solFilter={columnStates.migrated.solFilter}
+          isLoading={loading.migrated}
+          solFilter={columnFilters.migrated.solFilter}
           onSolFilterChange={(v) => handleSolFilterChange("migrated", v)}
-          activePhases={columnStates.migrated.activePhases}
+          activePhases={columnFilters.migrated.activePhases}
           onPhasesChange={(p) => handlePhasesChange("migrated", p)}
           onTokenClick={handleTokenClick}
           onTokenBuy={handleTokenBuy}
@@ -193,4 +192,3 @@ export default function PulsePage() {
     </div>
   );
 }
-

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui";
+import { StoreProvider } from "@/components/providers";
 import { Header, Footer } from "@/components/layout";
 
 export const metadata: Metadata = {
@@ -16,13 +17,15 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className="antialiased min-h-screen flex flex-col bg-bg-body">
-        <TooltipProvider delayDuration={200}>
-          <Header />
-          <main className="flex-1 flex flex-col overflow-hidden">
-            {children}
-          </main>
-          <Footer />
-        </TooltipProvider>
+        <StoreProvider>
+          <TooltipProvider delayDuration={200}>
+            <Header />
+            <main className="flex-1 flex flex-col overflow-hidden">
+              {children}
+            </main>
+            <Footer />
+          </TooltipProvider>
+        </StoreProvider>
       </body>
     </html>
   );
