@@ -35,14 +35,14 @@ function MetricBlockComponent({
         return value.toString();
     }
   };
-  
+
   const formattedValue = formatValue();
-  
+
   // Animation class for price changes
-  const priceAnimationClass = 
+  const priceAnimationClass =
     priceDirection === "up" ? "animate-price-up" :
-    priceDirection === "down" ? "animate-price-down" : "";
-  
+      priceDirection === "down" ? "animate-price-down" : "";
+
   return (
     <div className={cn("flex flex-col gap-0.5", className)}>
       <span className="text-[10px] text-text-muted uppercase tracking-wide font-medium">
@@ -53,7 +53,7 @@ function MetricBlockComponent({
           "text-xs font-medium text-text-primary",
           priceAnimationClass
         )}>
-          {type === "sol" && typeof formattedValue === "object" ? (
+          {typeof formattedValue === "object" ? (
             <>
               {formattedValue.main}
               {formattedValue.subscript && (
@@ -77,6 +77,7 @@ function MetricBlockComponent({
 
 export const MetricBlock = memo(MetricBlockComponent);
 
+
 // Combined metrics for the token row
 interface PriceMetricsProps {
   marketCap: number;
@@ -85,6 +86,7 @@ interface PriceMetricsProps {
   transactions: number;
   className?: string;
   priceDirection?: "up" | "down" | "neutral";
+  layout?: "row" | "compact"; // Added layout prop
 }
 
 function PriceMetricsComponent({
@@ -94,46 +96,54 @@ function PriceMetricsComponent({
   transactions,
   className,
   priceDirection,
+  layout = "row",
 }: PriceMetricsProps) {
   const solFormatted = formatSol(fee);
-  
-  return (
-    <div className={cn("flex items-start gap-3", className)}>
-      {/* Market Cap */}
-      <div className="flex flex-col gap-0.5 min-w-[48px]">
-        <span className="text-[10px] text-text-muted font-medium">MC</span>
-        <span className={cn(
-          "text-xs font-medium text-text-primary",
-          priceDirection === "up" && "animate-price-up",
-          priceDirection === "down" && "animate-price-down"
-        )}>
-          {formatCompact(marketCap)}
-        </span>
-      </div>
-      
-      {/* Volume */}
-      <div className="flex flex-col gap-0.5 min-w-[40px]">
-        <span className="text-[10px] text-text-muted font-medium">V</span>
-        <span className="text-xs font-medium text-text-primary">
-          {formatCompact(volume)}
-        </span>
-      </div>
-      
-      {/* Fee and TX combined */}
-      <div className="flex flex-col gap-0.5">
-        <div className="flex items-center gap-1">
-          <span className="text-[10px] text-text-muted font-medium">F</span>
-          <span className="text-xs font-medium text-text-primary flex items-baseline">
-            <img src="/sol.svg" alt="SOL" className="h-2.5 w-2.5 mr-0.5 inline-block" />
-            {solFormatted.main}
-            {solFormatted.subscript && (
-              <sub className="text-[8px] text-text-muted">{solFormatted.subscript}</sub>
-            )}
-            {solFormatted.suffix}
+
+  if (layout === "compact") {
+    // Just MC and Volume for top row placement if needed, or specific compact style
+    return (
+      <div className={cn("flex items-center gap-3", className)}>
+        <div className="flex flex-col items-end">
+          <span className="text-[10px] text-text-muted font-medium uppercase tracking-wider">MC</span>
+          <span className={cn(
+            "text-xs font-bold",
+            priceDirection === "up" ? "text-accent-positive" :
+              priceDirection === "down" ? "text-accent-danger" : "text-text-primary"
+          )}>
+            {formatCompact(marketCap)}
           </span>
         </div>
-        <span className="text-[10px] text-text-muted">TX {transactions}</span>
+        <div className="flex flex-col items-end">
+          <span className="text-[10px] text-text-muted font-medium uppercase tracking-wider">V</span>
+          <span className="text-xs font-bold text-text-primary">{formatCompact(volume)}</span>
+        </div>
       </div>
+    )
+  }
+
+  return (
+    <div className={cn("flex items-start justify-between w-full", className)}>
+      {/* Fee (FSOL) & TX - Left aligned usually in bottom row */}
+      <div className="flex gap-3">
+        <div className="flex flex-col md:flex-row md:items-baseline gap-1">
+          <span className="text-[10px] text-text-muted font-medium uppercase">F</span>
+          <span className="text-xs text-text-primary">
+            {solFormatted.main}
+            <span className="text-[10px] text-text-muted">{solFormatted.suffix}</span>
+          </span>
+        </div>
+        <div className="flex flex-col md:flex-row md:items-baseline gap-1">
+          <span className="text-[10px] text-text-muted font-medium uppercase">TX</span>
+          <span className="text-xs text-text-primary">{transactions}</span>
+        </div>
+      </div>
+
+      {/* MC & Vol - Right aligned usually */}
+      {/* Note: In the new design, MC/Vol might be in the header, so this component might only be used for the bottom row stats (F & TX) if we split them. 
+           However, I will keep all here but styled for the 'row' case which might be used elsewhere or legacy. 
+           The 'compact' usage above is what TokenCard likely wants for the header.
+       */}
     </div>
   );
 }

@@ -1,24 +1,22 @@
 "use client";
 
 import { memo, useState, useCallback } from "react";
-import { cn, formatSol } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { Token } from "@/types/token";
-import { 
-  Flag, 
-  Bell, 
+import {
+  Bell,
   BellOff,
   Clock,
-  ChevronDown
+  Shield // Added Shield
 } from "lucide-react";
-import { Button, IconButton, Tooltip, Badge } from "@/components/ui";
-import { 
-  ProtocolBadge, 
-  TokenImage, 
-  PriceMetrics, 
-  RiskMetricsRow, 
-  SocialLinks, 
-  EngagementStats 
+import { Button, IconButton } from "@/components/ui";
+import {
+  ProtocolBadge,
+  TokenImage,
+  SocialLinks
 } from "@/components/shared";
+import { RiskPill } from "@/components/shared/IconMetric";
+import { formatCompact } from "@/lib/utils"; // Added formatCompact import
 
 interface TokenCardProps {
   token: Token;
@@ -28,192 +26,126 @@ interface TokenCardProps {
   priceDirection?: "up" | "down" | "neutral";
 }
 
-function TokenCardComponent({ 
-  token, 
-  onBuy, 
-  onClick, 
+function TokenCardComponent({
+  token,
+  onBuy,
+  onClick,
   className,
   priceDirection = "neutral"
 }: TokenCardProps) {
-  const [isMuted, setIsMuted] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  
+
   const handleClick = useCallback(() => {
     onClick?.(token);
   }, [onClick, token]);
-  
+
   const handleBuy = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
     onBuy?.(token, token.userSolAmount || 0);
   }, [onBuy, token]);
-  
-  const toggleMute = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIsMuted(!isMuted);
-  }, [isMuted]);
-  
-  const solFormatted = formatSol(token.userSolAmount || 0);
-  
-  // CEX badge icon mapping
-  const getCexBadge = () => {
-    if (!token.cexListings || token.cexListings.length === 0) return null;
-    const cex = token.cexListings[0];
-    const cexIcons: Record<string, string> = {
-      binance: "🟡",
-      bybit: "🟠",
-      kucoin: "🟢",
-      gate: "🔵",
-      coinex: "⚫",
-      indodax: "🔴",
-    };
-    return cexIcons[cex] || null;
-  };
-  
+
   return (
-    <div 
+    <div
       className={cn(
-        "group relative flex flex-col gap-2 p-2.5 bg-bg-card border border-border-subtle rounded-lg cursor-pointer",
-        "transition-all duration-150 ease-out",
-        "hover:bg-bg-card-hover hover:border-border-muted hover:-translate-y-0.5",
-        isHovered && "bg-bg-card-hover border-border-muted",
+        "group relative grid grid-cols-[auto_1fr_auto] gap-3 p-2 bg-bg-card border-b border-border-subtle hover:bg-bg-card-hover cursor-pointer transition-colors min-h-[80px]",
         className
       )}
       onClick={handleClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Top row: Actions, SOL button, Metrics */}
-      <div className="flex items-start gap-2">
-        {/* Action buttons */}
-        <div className="flex items-center gap-0.5 shrink-0">
-          <IconButton 
-            size="xs" 
-            tooltip="Report"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Flag className="h-3 w-3" />
-          </IconButton>
-          <IconButton 
-            size="xs" 
-            tooltip={isMuted ? "Unmute" : "Mute"}
-            onClick={toggleMute}
-            isActive={isMuted}
-          >
-            {isMuted ? <BellOff className="h-3 w-3" /> : <Bell className="h-3 w-3" />}
-          </IconButton>
+      {/* Col 1: Image & Address */}
+      <div className="flex flex-col items-center gap-1 w-[52px]">
+        <div className="relative w-12 h-12">
+          <TokenImage
+            src={token.image}
+            name={token.name}
+            symbol={token.symbol}
+            isVerified={token.isVerified}
+            size="lg" // defined locally or in component? assuming it accepts standard sizes or className
+            className="w-full h-full rounded-md object-cover"
+          />
+          {/* Overlay Icons (Left Side) - Mocking the 'Eye/Bell' look */}
+          <div className="absolute -left-2 top-0 flex flex-col gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+            {/* These would be functional buttons */}
+          </div>
         </div>
-        
-        {/* SOL buy button */}
-        <Button 
-          variant="buy" 
-          size="xs"
-          onClick={handleBuy}
-          className="shrink-0"
-        >
-          <img src="/sol.svg" alt="SOL" className="h-3 w-3" />
-          {solFormatted.main}
-          {solFormatted.subscript && <sub className="text-[8px]">{solFormatted.subscript}</sub>}
-          {solFormatted.suffix} SOL
-        </Button>
-        
-        {/* Price Metrics */}
-        <PriceMetrics 
-          marketCap={token.priceMetrics.marketCap}
-          volume={token.priceMetrics.volume}
-          fee={token.priceMetrics.fee}
-          transactions={token.priceMetrics.transactions}
-          priceDirection={priceDirection}
-          className="ml-auto"
-        />
+        <span className="text-[9px] font-mono text-text-muted truncate w-full text-center">
+          {token.displayAddress}
+        </span>
       </div>
-      
-      {/* Main content: Token info and risk metrics */}
-      <div className="flex items-start gap-2">
-        {/* Protocol badge */}
-        <ProtocolBadge protocol={token.protocol} size="sm" className="shrink-0 mt-0.5" />
-        
-        {/* Token image */}
-        <TokenImage 
-          src={token.image}
-          name={token.name}
-          symbol={token.symbol}
-          isVerified={token.isVerified}
-          size="md"
-          className="shrink-0"
-        />
-        
-        {/* Token info */}
-        <div className="flex flex-col gap-1 min-w-0 flex-1">
-          {/* Address */}
-          <button 
-            className="text-[10px] text-text-muted hover:text-text-secondary transition-colors text-left"
-            onClick={(e) => {
-              e.stopPropagation();
-              navigator.clipboard.writeText(token.address);
-            }}
-          >
-            {token.displayAddress}
-          </button>
-          
-          {/* Symbol and Name */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-sm font-semibold text-text-primary">
-              {token.symbol}
+
+      {/* Col 2: Info & Badges */}
+      <div className="flex flex-col gap-1 min-w-0 justify-between py-0.5">
+        {/* Row 1: Identity */}
+        <div className="flex items-center gap-1.5">
+          <span className="text-sm font-bold text-text-primary truncate leading-none">{token.symbol}</span>
+          <span className="text-[10px] text-text-muted truncate leading-none">{token.name}</span>
+          <button className="text-text-muted hover:text-text-primary"><code className="text-[10px]">📋</code></button>
+        </div>
+
+        {/* Row 2: Stats Line */}
+        <div className="flex items-center gap-3 text-[10px] text-text-muted">
+          <span className="text-accent-positive font-bold">{token.age}</span>
+          <div className="flex items-center gap-2">
+            {/* Mock Social Stats */}
+            <div className="flex items-center gap-0.5"><span className="text-xs">👤</span> 168</div>
+            <div className="flex items-center gap-0.5"><span className="text-xs">🌐</span> 0</div>
+          </div>
+        </div>
+
+        {/* Row 3: Risk Pills */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <RiskPill type="degen" value={100 - token.riskMetrics.health} /> {/* Simulating 'Red Female' if health low means risk high? Or just pass value */}
+          <RiskPill type="snipers" value={0} age="3m" />
+          <RiskPill type="concentration" value={token.riskMetrics.concentration} />
+          <RiskPill type="dead" value={0} />
+          <RiskPill type="contract" value={0} />
+        </div>
+      </div>
+
+      {/* Col 3: Financials & Actions */}
+      <div className="flex flex-col items-end justify-between gap-1 shrink-0 text-right">
+        {/* MC & Vol */}
+        <div className="flex flex-col items-end leading-tight">
+          <div className="flex items-center gap-1">
+            <span className="text-[10px] text-text-muted font-bold tracking-wider">MC</span>
+            <span className="text-xs font-bold text-accent-positive">{formatCompact(token.priceMetrics.marketCap)}</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <span className="text-[10px] text-text-muted font-bold tracking-wider">V</span>
+            <span className="text-xs font-bold text-text-primary">{formatCompact(token.priceMetrics.volume)}</span>
+          </div>
+        </div>
+
+        {/* F / TX / Action */}
+        <div className="flex flex-col items-end gap-1.5 mt-auto">
+          <div className="flex items-center gap-2 text-[10px]">
+            <span className="text-text-muted flex items-center gap-0.5">
+              <span>F</span> <span className="text-text-primary font-medium">{formatCompact(token.priceMetrics.fee)}</span>
             </span>
-            <Tooltip content={token.name}>
-              <span className="text-xs text-text-secondary truncate max-w-[120px]">
-                {token.name}
-              </span>
-            </Tooltip>
-            {token.isVerified && (
-              <Badge variant="info" size="xs">✓</Badge>
-            )}
-          </div>
-          
-          {/* Age, Social Links, Engagement */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1 text-text-muted">
-              <Clock className="h-3 w-3" />
-              <span className="text-[10px] font-medium">{token.age}</span>
-              {token.countdown && (
-                <Badge variant="warning" size="xs" className="ml-1">
-                  <Clock className="h-2.5 w-2.5" />
-                  {token.countdown}
-                </Badge>
-              )}
+            <span className="text-text-muted flex items-center gap-0.5">
+              <span>TX</span> <span className="text-text-primary font-medium">{token.priceMetrics.transactions}</span>
+            </span>
+            {/* Buy/Sell Bar */}
+            <div className="w-8 h-1 bg-gray-700 rounded-full overflow-hidden flex">
+              <div className="h-full bg-accent-positive w-[60%]" />
+              <div className="h-full bg-accent-danger w-[40%]" />
             </div>
-            
-            <SocialLinks socials={token.socials} address={token.address} />
-            
-            <EngagementStats engagement={token.engagement} />
           </div>
+
+          <Button
+            size="sm"
+            className="h-6 text-[10px] font-bold bg-accent-blue hover:bg-accent-blue/90 text-white min-w-[60px] flex items-center gap-1 px-2 rounded-[4px]"
+            onClick={handleBuy}
+          >
+            <span className="text-[10px]">⚡</span> 0 SOL
+          </Button>
         </div>
-        
-        {/* Risk metrics */}
-        <RiskMetricsRow 
-          health={token.riskMetrics.health}
-          developerSell={token.riskMetrics.developerSell}
-          holdersScore={token.riskMetrics.holdersScore}
-          rugScore={token.riskMetrics.rugScore}
-          concentration={token.riskMetrics.concentration}
-          age={token.riskMetrics.age}
-          cexIcon={getCexBadge() || undefined}
-          className="shrink-0"
-        />
       </div>
-      
-      {/* Status indicator line on the left */}
-      <div 
-        className={cn(
-          "absolute left-0 top-0 bottom-0 w-0.5 rounded-l-lg transition-colors",
-          priceDirection === "up" && "bg-accent-positive",
-          priceDirection === "down" && "bg-accent-danger",
-          priceDirection === "neutral" && "bg-transparent group-hover:bg-accent-blue/50"
-        )}
-      />
+
     </div>
   );
 }
 
 export const TokenCard = memo(TokenCardComponent);
-

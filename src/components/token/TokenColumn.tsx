@@ -3,8 +3,8 @@
 import { memo, useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { Token, TokenPhase } from "@/types/token";
-import { ChevronDown, Settings2, Filter } from "lucide-react";
-import { Button, Input, Badge, IconButton, SkeletonTokenRow } from "@/components/ui";
+import { Filter } from "lucide-react";
+import { Input, IconButton, SkeletonTokenRow } from "@/components/ui";
 import { TokenCard } from "./TokenCard";
 
 interface TokenColumnProps {
@@ -35,7 +35,7 @@ function TokenColumnComponent({
   className,
 }: TokenColumnProps) {
   const [inputValue, setInputValue] = useState(solFilter.toString());
-  
+
   const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setInputValue(value);
@@ -44,7 +44,7 @@ function TokenColumnComponent({
       onSolFilterChange(numValue);
     }
   }, [onSolFilterChange]);
-  
+
   const togglePhase = useCallback((phase: "P1" | "P2" | "P3") => {
     if (activePhases.includes(phase)) {
       onPhasesChange(activePhases.filter(p => p !== phase));
@@ -52,50 +52,53 @@ function TokenColumnComponent({
       onPhasesChange([...activePhases, phase]);
     }
   }, [activePhases, onPhasesChange]);
-  
+
   const titleColors: Record<TokenPhase, string> = {
     new_pairs: "text-text-primary",
     final_stretch: "text-accent-warning",
     migrated: "text-accent-positive",
   };
-  
+
   return (
-    <div className={cn("flex flex-col h-full min-w-[340px] max-w-[450px]", className)}>
+    <div className={cn("flex flex-col h-full min-w-[320px] w-full", className)}>
       {/* Column header */}
-      <div className="flex flex-col gap-2 p-3 bg-bg-surface border-b border-border-subtle rounded-t-lg">
+      <div className="flex flex-col gap-2 p-2 bg-bg-surface border-b border-border-subtle rounded-t-lg">
         {/* Title row */}
-        <div className="flex items-center justify-between">
-          <h2 className={cn("text-sm font-semibold", titleColors[phase])}>
+        <div className="flex items-center justify-between min-h-[28px]">
+          <h2 className={cn("text-xs font-bold uppercase tracking-wide", titleColors[phase])}>
             {title}
           </h2>
-          
-          {/* SOL filter and phase toggles */}
+
+          {/* Controls Group */}
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 bg-bg-input border border-border-subtle rounded px-2 py-1">
+
+            {/* Filter Pill */}
+            <div className="flex items-center gap-1.5 bg-bg-input border border-border-subtle rounded-[4px] px-1.5 py-0.5 h-6">
               <Filter className="h-3 w-3 text-text-muted" />
-              <Input
-                type="number"
-                value={inputValue}
-                onChange={handleInputChange}
-                className="w-10 h-5 px-1 text-xs text-center bg-transparent border-none"
-                min="0"
-                step="0.1"
-                variant="ghost"
-                inputSize="sm"
-              />
-              <img src="/sol.svg" alt="SOL" className="h-3 w-3" />
-              
-              {/* Phase toggles */}
-              <div className="flex items-center gap-0.5 ml-1 border-l border-border-subtle pl-2">
+
+              <div className="flex items-center gap-1 border-r border-border-subtle pr-1.5 mr-0.5">
+                <Input
+                  type="number"
+                  value={inputValue}
+                  onChange={handleInputChange}
+                  className="w-8 h-4 p-0 text-[10px] font-medium text-right bg-transparent border-none focus-visible:ring-0"
+                  min="0"
+                  step="0.1"
+                />
+                <span className="text-[9px] text-text-muted font-medium">SOL</span>
+              </div>
+
+              {/* Phase Toggles */}
+              <div className="flex items-center gap-0.5">
                 {(["P1", "P2", "P3"] as const).map((p) => (
                   <button
                     key={p}
                     onClick={() => togglePhase(p)}
                     className={cn(
-                      "px-1.5 py-0.5 text-[10px] font-medium rounded transition-colors",
+                      "px-1 py-[1px] text-[9px] font-bold rounded-[2px] transition-colors min-w-[18px]",
                       activePhases.includes(p)
                         ? "bg-accent-blue text-white"
-                        : "text-text-muted hover:text-text-secondary hover:bg-bg-surface-hover"
+                        : "text-text-muted hover:text-text-primary hover:bg-bg-surface-hover"
                     )}
                   >
                     {p}
@@ -103,14 +106,12 @@ function TokenColumnComponent({
                 ))}
               </div>
             </div>
-            
-            <IconButton tooltip="Column settings" size="xs">
-              <Settings2 className="h-3.5 w-3.5" />
-            </IconButton>
+
+            {/* Settings removed or minimized as per screenshot which focuses on these filters */}
           </div>
         </div>
       </div>
-      
+
       {/* Token list */}
       <div className="flex-1 overflow-y-auto p-2 space-y-2 bg-bg-body">
         {isLoading ? (

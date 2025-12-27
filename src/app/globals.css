@@ -27,7 +27,7 @@
   /* Accent colors */
   --accent-positive: #22c55e;
   --accent-warning: #facc15;
-  --accent-danger: #ef4444;
+  --accent-danger: #f97373; /* Updated per design.md */
   --accent-blue: #3b82f6;
   --accent-purple: #a855f7;
   --accent-orange: #f97316;

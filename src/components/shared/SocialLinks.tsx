@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import { cn } from "@/lib/utils";
-import { ExternalLink, Search, Globe, MessageCircle } from "lucide-react";
+import { Search, Globe } from "lucide-react";
 import { Tooltip } from "@/components/ui";
 import { SocialLinks as SocialLinksType } from "@/types/token";
 
@@ -69,9 +69,9 @@ interface SocialLinksProps {
 
 function SocialLinksComponent({ socials, address, className }: SocialLinksProps) {
   const hasAnyLink = socials.twitter || socials.website || socials.telegram || socials.pumpFun || socials.bonkFun || socials.devFun;
-  
+
   if (!hasAnyLink && !address) return null;
-  
+
   return (
     <div className={cn("flex items-center gap-0.5", className)}>
       {/* Twitter/X */}
@@ -82,7 +82,7 @@ function SocialLinksComponent({ socials, address, className }: SocialLinksProps)
           tooltip="Twitter"
         />
       )}
-      
+
       {/* Website */}
       {socials.website && (
         <SocialLink
@@ -91,7 +91,7 @@ function SocialLinksComponent({ socials, address, className }: SocialLinksProps)
           tooltip="Website"
         />
       )}
-      
+
       {/* Telegram */}
       {socials.telegram && (
         <SocialLink
@@ -100,7 +100,7 @@ function SocialLinksComponent({ socials, address, className }: SocialLinksProps)
           tooltip="Telegram"
         />
       )}
-      
+
       {/* Pump.fun / Bonk.fun / Dev.fun */}
       {(socials.pumpFun || socials.bonkFun || socials.devFun) && (
         <SocialLink
@@ -109,7 +109,7 @@ function SocialLinksComponent({ socials, address, className }: SocialLinksProps)
           tooltip={socials.pumpFun ? "Pump.fun" : socials.bonkFun ? "Bonk.fun" : "Dev.fun"}
         />
       )}
-      
+
       {/* Search on X */}
       <SocialLink
         href={`https://x.com/search?q=${address}`}
