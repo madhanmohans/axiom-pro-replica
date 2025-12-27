@@ -10,26 +10,26 @@ class MockWebSocket {
   private intervalId: NodeJS.Timeout | null = null;
   private listeners: Map<string, ((data: unknown) => void)[]> = new Map();
   private isConnected = false;
-  
+
   connect() {
     if (this.isConnected) return;
     this.isConnected = true;
-    
-    // Simulate random price updates every 2-5 seconds
+
+    // Simulate random price updates very frequently (200ms - 700ms)
     this.intervalId = setInterval(() => {
       this.simulatePriceUpdate();
-    }, 2000 + Math.random() * 3000);
-    
+    }, 200 + Math.random() * 500);
+
     // Occasionally simulate new token arrivals
     setInterval(() => {
       if (Math.random() > 0.8) {
         this.simulateNewToken();
       }
     }, 10000);
-    
+
     this.emit("connected", { status: "connected" });
   }
-  
+
   disconnect() {
     if (this.intervalId) {
       clearInterval(this.intervalId);
@@ -38,14 +38,14 @@ class MockWebSocket {
     this.isConnected = false;
     this.emit("disconnected", { status: "disconnected" });
   }
-  
+
   on(event: string, callback: (data: unknown) => void) {
     if (!this.listeners.has(event)) {
       this.listeners.set(event, []);
     }
     this.listeners.get(event)!.push(callback);
   }
-  
+
   off(event: string, callback: (data: unknown) => void) {
     const listeners = this.listeners.get(event);
     if (listeners) {
@@ -55,14 +55,14 @@ class MockWebSocket {
       }
     }
   }
-  
+
   private emit(event: string, data: unknown) {
     const listeners = this.listeners.get(event);
     if (listeners) {
       listeners.forEach((callback) => callback(data));
     }
   }
-  
+
   private simulatePriceUpdate() {
     // Generate random price updates for existing tokens
     const tokenIds = [
@@ -70,17 +70,17 @@ class MockWebSocket {
       "fs1", "fs2", "fs3", "fs4", "fs5", "fs6", "fs7", "fs8", "fs9",
       "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9",
     ];
-    
-    // Update 1-3 random tokens
-    const numUpdates = 1 + Math.floor(Math.random() * 3);
+
+    // Update 2-6 random tokens
+    const numUpdates = 2 + Math.floor(Math.random() * 5);
     const updates: PriceUpdate[] = [];
-    
+
     for (let i = 0; i < numUpdates; i++) {
       const tokenId = tokenIds[Math.floor(Math.random() * tokenIds.length)];
       const priceChange = 0.9 + Math.random() * 0.2; // -10% to +10%
-      const direction: "up" | "down" | "neutral" = 
+      const direction: "up" | "down" | "neutral" =
         priceChange > 1.02 ? "up" : priceChange < 0.98 ? "down" : "neutral";
-      
+
       updates.push({
         tokenId,
         marketCap: Math.floor(Math.random() * 1000000 + 3000),
@@ -90,10 +90,10 @@ class MockWebSocket {
         direction,
       });
     }
-    
+
     this.emit("priceUpdate", updates);
   }
-  
+
   private simulateNewToken() {
     const names = [
       ["PEPE", "Pepe Coin"],
@@ -102,11 +102,11 @@ class MockWebSocket {
       ["MOON", "Moonshot"],
       ["ROCKET", "Rocket Finance"],
     ];
-    
+
     const randomName = names[Math.floor(Math.random() * names.length)];
     const phases: TokenPhase[] = ["new_pairs"];
     const phase = phases[Math.floor(Math.random() * phases.length)];
-    
+
     const newToken: Token = {
       id: `new-${Date.now()}`,
       address: `${Math.random().toString(36).substring(2, 46)}`,
@@ -141,7 +141,7 @@ class MockWebSocket {
       },
       userSolAmount: 0,
     };
-    
+
     this.emit("newToken", { phase, token: newToken });
   }
 }
@@ -159,16 +159,16 @@ function getMockWebSocket(): MockWebSocket {
 export function useWebSocket() {
   const dispatch = useAppDispatch();
   const wsRef = useRef<MockWebSocket | null>(null);
-  
+
   useEffect(() => {
     const ws = getMockWebSocket();
     wsRef.current = ws;
-    
+
     // Handle price updates
     const handlePriceUpdate = (data: unknown) => {
       const updates = data as PriceUpdate[];
       dispatch(updatePrices(updates));
-      
+
       // Clear price direction after animation
       updates.forEach((update) => {
         setTimeout(() => {
@@ -176,28 +176,28 @@ export function useWebSocket() {
         }, 500);
       });
     };
-    
+
     // Handle new tokens
     const handleNewToken = (data: unknown) => {
       const { phase, token } = data as { phase: TokenPhase; token: Token };
       dispatch(addToken({ phase, token }));
     };
-    
+
     ws.on("priceUpdate", handlePriceUpdate);
     ws.on("newToken", handleNewToken);
     ws.connect();
-    
+
     return () => {
       ws.off("priceUpdate", handlePriceUpdate);
       ws.off("newToken", handleNewToken);
       // Don't disconnect on unmount - keep the mock running
     };
   }, [dispatch]);
-  
+
   const disconnect = useCallback(() => {
     wsRef.current?.disconnect();
   }, []);
-  
+
   return { disconnect };
 }
 

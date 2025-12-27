@@ -18,6 +18,7 @@ interface TokenColumnProps {
   onPhasesChange: (phases: ("P1" | "P2" | "P3")[]) => void;
   onTokenClick?: (token: Token) => void;
   onTokenBuy?: (token: Token, amount: number) => void;
+  getPriceDirection?: (tokenId: string) => "up" | "down" | "neutral";
   className?: string;
 }
 
@@ -32,6 +33,7 @@ function TokenColumnComponent({
   onPhasesChange,
   onTokenClick,
   onTokenBuy,
+  getPriceDirection,
   className,
 }: TokenColumnProps) {
   const [inputValue, setInputValue] = useState(solFilter.toString());

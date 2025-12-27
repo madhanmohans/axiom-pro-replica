@@ -166,6 +166,7 @@ export default function PulsePage() {
           onPhasesChange={(p) => handlePhasesChange("new_pairs", p)}
           onTokenClick={handleTokenClick}
           onTokenBuy={handleTokenBuy}
+          getPriceDirection={getPriceDirection}
           className="flex-1"
         />
 
@@ -180,6 +181,7 @@ export default function PulsePage() {
           onPhasesChange={(p) => handlePhasesChange("final_stretch", p)}
           onTokenClick={handleTokenClick}
           onTokenBuy={handleTokenBuy}
+          getPriceDirection={getPriceDirection}
           className="flex-1"
         />
 
@@ -194,6 +196,7 @@ export default function PulsePage() {
           onPhasesChange={(p) => handlePhasesChange("migrated", p)}
           onTokenClick={handleTokenClick}
           onTokenBuy={handleTokenBuy}
+          getPriceDirection={getPriceDirection}
           className="flex-1"
         />
       </div>

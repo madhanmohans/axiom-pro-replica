@@ -47,13 +47,26 @@ function TokenCardComponent({
   return (
     <div
       className={cn(
-        "group relative grid grid-cols-[auto_1fr_auto] gap-3 p-2 bg-bg-card border-b border-border-subtle hover:bg-bg-card-hover cursor-pointer transition-colors min-h-[80px]",
+        "group relative grid grid-cols-[auto_1fr_auto] gap-3 p-2 bg-bg-card border-b border-border-subtle hover:bg-bg-card-hover cursor-pointer transition-all duration-300 min-h-[80px]",
+        // Flash background on price update
+        priceDirection === "up" && "bg-accent-positive/20",
+        priceDirection === "down" && "bg-accent-danger/20",
         className
       )}
       onClick={handleClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
+      {/* Left Colored Bar Indicator */}
+      <div
+        className={cn(
+          "absolute left-0 top-0 bottom-0 w-[2px] transition-colors duration-500",
+          priceDirection === "up" && "bg-accent-positive",
+          priceDirection === "down" && "bg-accent-danger",
+          priceDirection === "neutral" && "bg-transparent"
+        )}
+      />
+
       {/* Col 1: Image & Address */}
       <div className="flex flex-col items-center gap-1 w-[52px]">
         <div className="relative w-12 h-12">
@@ -110,7 +123,13 @@ function TokenCardComponent({
         <div className="flex flex-col items-end leading-tight">
           <div className="flex items-center gap-1">
             <span className="text-[10px] text-text-muted font-bold tracking-wider">MC</span>
-            <span className="text-xs font-bold text-accent-positive">{formatCompact(token.priceMetrics.marketCap)}</span>
+            <span className={cn(
+              "text-xs font-bold transition-colors duration-500",
+              priceDirection === "up" ? "text-accent-positive scale-105" :
+                priceDirection === "down" ? "text-accent-danger scale-105" : "text-text-primary"
+            )}>
+              {formatCompact(token.priceMetrics.marketCap)}
+            </span>
           </div>
           <div className="flex items-center gap-1">
             <span className="text-[10px] text-text-muted font-bold tracking-wider">V</span>
