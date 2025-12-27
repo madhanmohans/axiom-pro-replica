@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useEffect } from "react";
-import { cn } from "@/lib/utils";
+import { useCallback, useMemo } from "react";
 import { Token, TokenPhase } from "@/types/token";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { setSolFilter, setActivePhases } from "@/store/uiSlice";

@@ -1,22 +1,12 @@
 "use client";
 
-import { memo, useState, useCallback } from "react";
+import { memo, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { Token } from "@/types/token";
-import {
-  Bell,
-  BellOff,
-  Clock,
-  Shield // Added Shield
-} from "lucide-react";
-import { Button, IconButton } from "@/components/ui";
-import {
-  ProtocolBadge,
-  TokenImage,
-  SocialLinks
-} from "@/components/shared";
+import { Button } from "@/components/ui";
+import { TokenImage } from "@/components/shared";
 import { RiskPill } from "@/components/shared/IconMetric";
-import { formatCompact } from "@/lib/utils"; // Added formatCompact import
+import { formatCompact } from "@/lib/utils";
 
 interface TokenCardProps {
   token: Token;
@@ -33,9 +23,7 @@ function TokenCardComponent({
   className,
   priceDirection = "neutral"
 }: TokenCardProps) {
-  const [isHovered, setIsHovered] = useState(false);
-
-  const handleClick = useCallback(() => {
+  const handleClick = useCallback(() => { // Removed isHovered
     onClick?.(token);
   }, [onClick, token]);
 
@@ -54,8 +42,6 @@ function TokenCardComponent({
         className
       )}
       onClick={handleClick}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
       {/* Left Colored Bar Indicator */}
       <div

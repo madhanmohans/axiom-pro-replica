@@ -4,7 +4,7 @@ import { memo, useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { Token, TokenPhase } from "@/types/token";
 import { Filter } from "lucide-react";
-import { Input, IconButton, SkeletonTokenRow } from "@/components/ui";
+import { Input, SkeletonTokenRow } from "@/components/ui";
 import { TokenCard } from "./TokenCard";
 
 interface TokenColumnProps {
@@ -138,6 +138,7 @@ function TokenColumnComponent({
               token={token}
               onClick={onTokenClick}
               onBuy={onTokenBuy}
+              priceDirection={getPriceDirection ? getPriceDirection(token.id) : "neutral"}
             />
           ))
         )}

@@ -4,15 +4,12 @@ import { memo, useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import {
-  Search,
   Bell,
   ChevronDown,
-  Star,
-  Wallet,
   User,
   Menu
 } from "lucide-react";
-import { Button, IconButton, Tooltip, Modal } from "@/components/ui";
+import { Button, IconButton, Modal } from "@/components/ui";
 import { SearchModal } from "@/components/shared";
 import { Token } from "@/types/token";
 

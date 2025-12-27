@@ -1,11 +1,10 @@
 "use client";
 
 import { memo, useState, useCallback, useEffect, useMemo } from "react";
-import { Search, X, Clock, TrendingUp } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Search, Clock, TrendingUp } from "lucide-react";
 import { Token } from "@/types/token";
 import { useAppSelector } from "@/store/hooks";
-import { Modal, DialogContent, DialogRoot, Input, Badge } from "@/components/ui";
+import { DialogContent, DialogRoot, Badge } from "@/components/ui";
 import { TokenImage } from "./TokenImage";
 import { formatCompact } from "@/lib/utils";
 
@@ -18,44 +17,44 @@ interface SearchModalProps {
 function SearchModalComponent({ isOpen, onClose, onSelectToken }: SearchModalProps) {
   const [query, setQuery] = useState("");
   const tokens = useAppSelector((state) => state.tokens.items);
-  
+
   // Combine all tokens
   const allTokens = useMemo(() => [
     ...tokens.new_pairs,
     ...tokens.final_stretch,
     ...tokens.migrated,
   ], [tokens]);
-  
+
   // Filter tokens based on query
   const filteredTokens = useMemo(() => {
     if (!query.trim()) return allTokens.slice(0, 10);
-    
+
     const lowerQuery = query.toLowerCase();
-    return allTokens.filter((token) => 
+    return allTokens.filter((token) =>
       token.symbol.toLowerCase().includes(lowerQuery) ||
       token.name.toLowerCase().includes(lowerQuery) ||
       token.address.toLowerCase().includes(lowerQuery)
     ).slice(0, 20);
   }, [query, allTokens]);
-  
+
   // Recent searches (mock)
   const recentSearches = useMemo(() => allTokens.slice(0, 5), [allTokens]);
-  
+
   // Trending tokens (mock - highest market cap)
-  const trendingTokens = useMemo(() => 
+  const trendingTokens = useMemo(() =>
     [...allTokens]
       .sort((a, b) => b.priceMetrics.marketCap - a.priceMetrics.marketCap)
       .slice(0, 5),
     [allTokens]
   );
-  
+
   // Handle token selection
   const handleSelect = useCallback((token: Token) => {
     onSelectToken(token);
     onClose();
     setQuery("");
   }, [onSelectToken, onClose]);
-  
+
   // Keyboard shortcut to open
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -67,11 +66,11 @@ function SearchModalComponent({ isOpen, onClose, onSelectToken }: SearchModalPro
         onClose();
       }
     };
-    
+
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
-  
+
   return (
     <DialogRoot open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-2xl p-0" showClose={false}>
@@ -93,7 +92,7 @@ function SearchModalComponent({ isOpen, onClose, onSelectToken }: SearchModalPro
             ESC
           </button>
         </div>
-        
+
         {/* Results */}
         <div className="max-h-[60vh] overflow-y-auto">
           {query.trim() ? (
@@ -137,7 +136,7 @@ function SearchModalComponent({ isOpen, onClose, onSelectToken }: SearchModalPro
                   ))}
                 </div>
               </div>
-              
+
               {/* Trending */}
               <div>
                 <div className="flex items-center gap-2 px-2 py-1 text-xs text-text-muted font-medium">
